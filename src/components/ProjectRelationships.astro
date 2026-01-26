@@ -1,138 +1,96 @@
 ---
 import type { PublicArticle } from "../sdk/types.gen";
 import { formatDate } from "../lib/date";
-import { getArticleUrl } from "../lib/url";
+import { getArticleUrl, getCategoryUrl } from "../lib/url";
+import type { RelationshipType } from "../lib/constants";
+
+// Related article with relationship type from API
+type RelatedArticle = PublicArticle & { relationship?: RelationshipType };
 
 type Props = {
-  projectId: string;
-  articles: PublicArticle[];
-}
+  articles: RelatedArticle[];
+};
 
-const { projectId, articles } = Astro.props;
+const { articles } = Astro.props;
 
-const reviews: PublicArticle[] = [];
-const aboutArticles: PublicArticle[] = [];
-const mentions: PublicArticle[] = [];
+// Group articles by relationship type
+const reviews: RelatedArticle[] = [];
+const aboutArticles: RelatedArticle[] = [];
+const mentions: RelatedArticle[] = [];
 
 for (const article of articles) {
-  const rels = article.relationships;
-
-  // Check Item Reviewed (Reviews)
-  if (rels.itemReviewed) {
-    const entities = rels.itemReviewed.flatMap((r) =>
-      Array.isArray(r.entity) ? r.entity : [r.entity]
-    );
-    if (entities.some((e) => e.id === projectId)) {
-      reviews.push(article);
-      continue;
-    }
-  }
-
-  // Check About
-  if (rels.about) {
-    const entities = rels.about.flatMap((r) =>
-      Array.isArray(r.entity) ? r.entity : [r.entity]
-    );
-    if (entities.some((e) => e.id === projectId)) {
-      aboutArticles.push(article);
-      continue;
-    }
-  }
-
-  // Check Mentions
-  if (rels.mentions) {
-    const entities = rels.mentions.flatMap((r) =>
-      Array.isArray(r.entity) ? r.entity : [r.entity]
-    );
-    if (entities.some((e) => e.id === projectId)) {
-      mentions.push(article);
-    }
+  if (article.relationship === "itemReviewed") {
+    reviews.push(article);
+  } else if (article.relationship === "about") {
+    aboutArticles.push(article);
+  } else if (article.relationship === "mention") {
+    mentions.push(article);
   }
 }
+
+const groupedArticles = { reviews, aboutArticles, mentions };
+
+// Configuration for each section
+const sections = [
+  {
+    key: "reviews",
+    articles: groupedArticles.reviews,
+    title: "Project Reviews",
+  },
+  {
+    key: "aboutArticles",
+    articles: groupedArticles.aboutArticles,
+    title: "Articles About This Project",
+  },
+  {
+    key: "mentions",
+    articles: groupedArticles.mentions,
+    title: "Mentioned In",
+  },
+];
 ---
 
 {
-  reviews.length > 0 && (
-    <div class="mt-8 pt-6 border-t border-gray-300">
-      <h2 class="text-xl font-medium m-0 mb-6">Project Reviews</h2>
-      <div class="space-y-4">
-        {reviews.map((article) => (
-          <div class="border-l-2 border-blue-600 pl-4">
-            <h4 class="font-medium m-0 mb-0">
-              <a
-                href={getArticleUrl(article.slug)}
-                class="text-blue-600 hover:underline"
-              >
-                {article.headline}
-              </a>
-            </h4>
-            {article.description && (
-              <p class="text-gray-600 mb-2">{article.description}</p>
-            )}
-            <p class="text-sm text-gray-500">
-              By {article.author.name} on {formatDate(article.publishedAt)}
-            </p>
+  sections.map(
+    (section) =>
+      section.articles.length > 0 && (
+        <div class="border border-gray-300 mt-2 bg-gray-100 rounded overflow-hidden">
+          <p class="text-sm uppercase text-gray-700 m-0 border-b border-gray-300 p-4 leading-none">{section.title}</p>
+          <div class="p-4 bg-gray-50">
+            {section.articles.map((article) => (
+              <div class="mb-6 last:mb-0">
+                <h2 class="text-xl font-medium m-0">
+                  <a
+                    href={getArticleUrl(article.slug)}
+                    class="text-blue-600 hover:underline"
+                  >
+                    {article.headline}
+                  </a>
+                </h2>
+                <p class="text-gray-500 mb-2 text-base">
+                  {
+                    article.description && (
+                      article.description
+                    )
+                  }
+                </p>
+                <p class="text-sm text-gray-500">
+                {
+                  article.categories.length > 0 && (
+                    <span>
+                    <a href={getCategoryUrl(article.categories[0]?.slug)} class="text-gray-600 font-medium inline-block">
+                      {article.categories[0]?.name}
+                    </a>
+                    &mdash;
+                    </span>
+                  )
+                }
+                  {formatDate(article.publishedAt)}
+                </p>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-{
-  aboutArticles.length > 0 && (
-    <div class="mt-8 pt-6 border-t border-gray-300">
-      <h2 class="text-xl font-medium m-0 mb-6">Articles About This Project</h2>
-      <div class="space-y-4">
-        {aboutArticles.map((article) => (
-          <div class="border-l-2 border-green-600 pl-4">
-            <h4 class="font-medium m-0 mb-0">
-              <a
-                href={getArticleUrl(article.slug)}
-                class="text-blue-600 hover:underline"
-              >
-                {article.headline}
-              </a>
-            </h4>
-            {article.description && (
-              <p class="text-gray-600 mb-2">{article.description}</p>
-            )}
-            <p class="text-sm text-gray-500">
-              By {article.author.name} on {formatDate(article.publishedAt)}
-            </p>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-{
-  mentions.length > 0 && (
-    <div class="mt-8 pt-6 border-t border-gray-300">
-      <h2 class="text-xl font-medium m-0 mb-6">
-        Articles Mentioning This Project
-      </h2>
-      <div class="space-y-4">
-        {mentions.map((article) => (
-          <div class="border-l-2 border-gray-400 pl-4">
-            <h4 class="font-medium m-0 mb-0">
-              <a
-                href={getArticleUrl(article.slug)}
-                class="text-blue-600 hover:underline"
-              >
-                {article.headline}
-              </a>
-            </h4>
-            {article.description && (
-              <p class="text-gray-600 mb-2">{article.description}</p>
-            )}
-            <p class="text-sm text-gray-500">
-              By {article.author.name} on {formatDate(article.publishedAt)}
-            </p>
-          </div>
-        ))}
-      </div>
-    </div>
+        </div>
+      ),
   )
 }

@@ -12,6 +12,9 @@ export type PublicSite = {
     name: string;
     domain: string;
     categories?: Array<PublicSiteCategory>;
+    entityTypes?: {
+        [key: string]: EntityTypeMeta;
+    };
     externalLinks: ExternalLinks;
     menus?: Array<PublicMenu>;
 };
@@ -23,6 +26,51 @@ export type PublicSiteCategory = {
     name: string;
     slug: string;
     path: string;
+};
+
+/**
+ * Entity type metadata with properties and permalink
+ */
+export type EntityTypeMeta = {
+    label: string;
+    properties: {
+        [key: string]: PropertyMeta;
+    };
+    permalink: {
+        path: string;
+    } | null;
+};
+
+/**
+ * Property metadata
+ */
+export type PropertyMeta = ({
+    kind: 'attribute';
+} & AttributePropertyMeta) | ({
+    kind: 'relationship';
+} & RelationshipPropertyMeta);
+
+/**
+ * Attribute property metadata
+ */
+export type AttributePropertyMeta = {
+    kind: 'attribute';
+    type: string;
+    label: string;
+    unit?: {
+        symbol: string;
+        name: string;
+    };
+};
+
+/**
+ * Relationship property metadata
+ */
+export type RelationshipPropertyMeta = {
+    kind: 'relationship';
+    label: string;
+    allowedTypes: Array<string>;
+    cardinality: '1:1' | '1:N' | 'N:M';
 };
 
 /**
@@ -89,6 +137,28 @@ export type PublicMenuItem = {
     url: string;
     position: number;
     openInNewTab: boolean;
+};
+
+/**
+ * Base Public Entity
+ */
+export type BasePublicEntity = {
+    id: string;
+    body?: TiptapSchema;
+    categories?: Array<PublicCategory>;
+    externalUrl?: string;
+    heroImage?: PublicImage;
+    images?: Array<PublicImage>;
+    name: string;
+    permalink: {
+        path: string;
+        site: {
+            domain: string;
+        };
+    };
+    publishedAt: number;
+    slug: string;
+    status: 'published';
 };
 
 /**
@@ -341,7 +411,7 @@ export type PublicCategory = {
 export type PublicImage = {
     id: string;
     attributes?: {
-        [key: string]: never;
+        [key: string]: unknown;
     };
     caption?: string;
     credit?: string;
@@ -477,64 +547,13 @@ export type GraphEntity = {
  */
 export type PublicArticleRelationships = {
     itemReviewed?: Array<{
-        entity: Array<{
-            id: string;
-            body?: TiptapSchema;
-            categories?: Array<PublicCategory>;
-            externalUrl?: string;
-            heroImage?: PublicImage;
-            images?: Array<PublicImage>;
-            name: string;
-            permalink: {
-                path: string;
-                site: {
-                    domain: string;
-                };
-            };
-            publishedAt: number;
-            slug: string;
-            status: 'published';
-        }>;
+        entity: Array<BasePublicEntity>;
     }>;
     about?: Array<{
-        entity: Array<{
-            id: string;
-            body?: TiptapSchema;
-            categories?: Array<PublicCategory>;
-            externalUrl?: string;
-            heroImage?: PublicImage;
-            images?: Array<PublicImage>;
-            name: string;
-            permalink: {
-                path: string;
-                site: {
-                    domain: string;
-                };
-            };
-            publishedAt: number;
-            slug: string;
-            status: 'published';
-        }>;
+        entity: Array<BasePublicEntity>;
     }>;
     mentions?: Array<{
-        entity: Array<{
-            id: string;
-            body?: TiptapSchema;
-            categories?: Array<PublicCategory>;
-            externalUrl?: string;
-            heroImage?: PublicImage;
-            images?: Array<PublicImage>;
-            name: string;
-            permalink: {
-                path: string;
-                site: {
-                    domain: string;
-                };
-            };
-            publishedAt: number;
-            slug: string;
-            status: 'published';
-        }>;
+        entity: Array<BasePublicEntity>;
     }>;
 };
 
@@ -573,7 +592,7 @@ export type PublicPage = {
  * Permalink lookup response
  */
 export type PermalinkLookupResponse = {
-    resourceType: 'article' | 'page' | 'entity' | 'category' | 'collection';
+    resourceType: 'article' | 'page' | 'entity' | 'category' | 'collection' | 'entityType';
     resourceId: string;
 } | {
     resourceType: 'redirect';
@@ -583,9 +602,45 @@ export type PermalinkLookupResponse = {
 };
 
 /**
+ * Map of entities keyed by entity ID, with relationships as ID refs
+ */
+export type ExpandGraphMap = {
+    [key: string]: ExpandGraphEntity;
+};
+
+/**
+ * Entity in expand graph map with ID refs for relationships
+ */
+export type ExpandGraphEntity = {
+    id: string;
+    body?: TiptapSchema;
+    categories?: Array<PublicCategory>;
+    externalUrl?: string;
+    heroImage?: PublicImage;
+    images?: Array<PublicImage>;
+    name: string;
+    permalink: {
+        path: string;
+        site: {
+            domain: string;
+        };
+    };
+    publishedAt: number;
+    slug: string;
+    status: 'published';
+    type: string;
+    attributes?: {
+        [key: string]: unknown;
+    };
+    relationships?: {
+        [key: string]: string | Array<string>;
+    };
+};
+
+/**
  * Permalink Resolve Response
  */
-export type PermalinkResolveResponse = ArticleResponse | PageResponse | PublicEntityResponse | CategoryWithArticlesResponse | CollectionResponse | RedirectResponse;
+export type PermalinkResolveResponse = ArticleResponse | PageResponse | PublicEntityResponse | CategoryWithArticlesResponse | CollectionResponse | EntityTypeWithEntitiesResponse | RedirectResponse;
 
 /**
  * Article Response
@@ -611,24 +666,7 @@ export type PageResponse = {
  * Public Entity Response
  */
 export type PublicEntityResponse = {
-    entity: {
-        id: string;
-        body?: TiptapSchema;
-        categories?: Array<PublicCategory>;
-        externalUrl?: string;
-        heroImage?: PublicImage;
-        images?: Array<PublicImage>;
-        name: string;
-        permalink: {
-            path: string;
-            site: {
-                domain: string;
-            };
-        };
-        publishedAt: number;
-        slug: string;
-        status: 'published';
-    };
+    entity: BasePublicEntity;
     meta: {
         resourceType: 'entity';
     };
@@ -687,6 +725,34 @@ export type CollectionItem = {
 };
 
 /**
+ * Entity Type with Entities
+ */
+export type EntityTypeWithEntitiesResponse = {
+    meta: {
+        resourceType: 'entityType';
+    };
+    entityType: PublicEntityType;
+    entities: Array<BasePublicEntity>;
+    pagination: PublicPaginationMeta;
+};
+
+/**
+ * Public Entity Type
+ */
+export type PublicEntityType = {
+    id: string;
+    key: string;
+    label: string;
+    slug: string | null;
+    description: string | null;
+    domain: string | null;
+    icon: string | null;
+    permalink?: {
+        path: string;
+    };
+};
+
+/**
  * Redirect Response
  */
 export type RedirectResponse = {
@@ -729,24 +795,7 @@ export type PreviewPageResponse = {
  * Preview Entity Response
  */
 export type PreviewEntityResponse = {
-    entity: {
-        id: string;
-        body?: TiptapSchema;
-        categories?: Array<PublicCategory>;
-        externalUrl?: string;
-        heroImage?: PublicImage;
-        images?: Array<PublicImage>;
-        name: string;
-        permalink: {
-            path: string;
-            site: {
-                domain: string;
-            };
-        };
-        publishedAt: number;
-        slug: string;
-        status: 'published';
-    };
+    entity: BasePublicEntity;
     meta: {
         resourceType: 'entity';
         preview: true;
@@ -974,6 +1023,10 @@ export type GetPublicEntitiesData = {
          * Only return entities with permalinks on this site
          */
         hasPermalink?: string;
+        /**
+         * Repeatable expand paths (Stripe-style), e.g. expand[]=categories&expand[]=manufacturer
+         */
+        expand?: string | Array<string>;
     };
     url: '/public/sites/{siteId}/entities';
 };
@@ -983,24 +1036,7 @@ export type GetPublicEntitiesResponses = {
      * 200 OK
      */
     200: {
-        data: Array<{
-            id: string;
-            body?: TiptapSchema;
-            categories?: Array<PublicCategory>;
-            externalUrl?: string;
-            heroImage?: PublicImage;
-            images?: Array<PublicImage>;
-            name: string;
-            permalink: {
-                path: string;
-                site: {
-                    domain: string;
-                };
-            };
-            publishedAt: number;
-            slug: string;
-            status: 'published';
-        } & {
+        data: Array<BasePublicEntity & {
             permalink: {
                 path: string;
                 site: {
@@ -1031,6 +1067,14 @@ export type GetPublicArticlesData = {
         order?: string;
         type?: 'Article' | 'NewsArticle';
         tag?: string;
+        /**
+         * Filter by author slug
+         */
+        author?: string;
+        /**
+         * Expand paths for embedded entities
+         */
+        expand?: string | Array<string>;
     };
     url: '/public/sites/{siteId}/articles';
 };
@@ -1072,6 +1116,84 @@ export type GetPublicCategoriesResponses = {
 };
 
 export type GetPublicCategoriesResponse = GetPublicCategoriesResponses[keyof GetPublicCategoriesResponses];
+
+export type GetPublicCategoryByIdData = {
+    body?: never;
+    path: {
+        /**
+         * Site ID
+         */
+        siteId: string;
+        /**
+         * Category ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/public/sites/{siteId}/categories/{id}';
+};
+
+export type GetPublicCategoryByIdErrors = {
+    /**
+     * 404 Not Found - Category not found
+     */
+    404: unknown;
+};
+
+export type GetPublicCategoryByIdResponses = {
+    /**
+     * Public category retrieved successfully
+     */
+    200: {
+        name: string;
+        slug: string;
+        path: string;
+        permalink: {
+            path: string;
+        } | null;
+    };
+};
+
+export type GetPublicCategoryByIdResponse = GetPublicCategoryByIdResponses[keyof GetPublicCategoryByIdResponses];
+
+export type GetPublicCategoryBySlugData = {
+    body?: never;
+    path: {
+        /**
+         * Site ID
+         */
+        siteId: string;
+        /**
+         * Category slug
+         */
+        slug: string;
+    };
+    query?: never;
+    url: '/public/sites/{siteId}/categories/slug/{slug}';
+};
+
+export type GetPublicCategoryBySlugErrors = {
+    /**
+     * 404 Not Found - Category not found
+     */
+    404: unknown;
+};
+
+export type GetPublicCategoryBySlugResponses = {
+    /**
+     * Public category retrieved successfully
+     */
+    200: {
+        name: string;
+        slug: string;
+        path: string;
+        permalink: {
+            path: string;
+        } | null;
+    };
+};
+
+export type GetPublicCategoryBySlugResponse = GetPublicCategoryBySlugResponses[keyof GetPublicCategoryBySlugResponses];
 
 export type GetPublicPageByIdData = {
     body?: never;
@@ -1181,18 +1303,26 @@ export type GetPublicEntityByIdData = {
     };
     query?: {
         /**
-         * Set to "graph" to include resolved entity graph
+         * Set to "graph" to include resolved entity graph (deprecated, use expand[] instead)
          */
         include?: 'graph';
         /**
          * Graph traversal depth (default: 1, max: 3)
          */
         depth?: number;
+        /**
+         * Stripe-style relationship expansion paths, e.g. expand[]=videos&expand[]=videos.channel. Max depth 3.
+         */
+        expand?: Array<string>;
     };
     url: '/public/sites/{siteId}/entities/{id}';
 };
 
 export type GetPublicEntityByIdErrors = {
+    /**
+     * 400 Bad Request - Invalid expand path
+     */
+    400: unknown;
     /**
      * 404 Not Found - Entity not found
      */
@@ -1203,23 +1333,8 @@ export type GetPublicEntityByIdResponses = {
     /**
      * Public entity retrieved successfully
      */
-    200: {
-        id: string;
-        body?: TiptapSchema;
-        categories?: Array<PublicCategory>;
-        externalUrl?: string;
-        heroImage?: PublicImage;
-        images?: Array<PublicImage>;
-        name: string;
-        permalink: {
-            path: string;
-            site: {
-                domain: string;
-            };
-        };
-        publishedAt: number;
-        slug: string;
-        status: 'published';
+    200: BasePublicEntity & {
+        graph?: ExpandGraphMap;
     };
 };
 
@@ -1236,18 +1351,26 @@ export type GetPublicEntityBySlugData = {
     };
     query?: {
         /**
-         * Set to "graph" to include resolved entity graph
+         * Set to "graph" to include resolved entity graph (deprecated, use expand[] instead)
          */
         include?: 'graph';
         /**
          * Graph traversal depth (default: 1, max: 3)
          */
         depth?: number;
+        /**
+         * Stripe-style relationship expansion paths, e.g. expand[]=videos&expand[]=videos.channel. Max depth 3.
+         */
+        expand?: Array<string>;
     };
     url: '/public/sites/{siteId}/entities/slug/{slug}';
 };
 
 export type GetPublicEntityBySlugErrors = {
+    /**
+     * 400 Bad Request - Invalid expand path
+     */
+    400: unknown;
     /**
      * 403 Forbidden - Public API key required
      */
@@ -1262,23 +1385,8 @@ export type GetPublicEntityBySlugResponses = {
     /**
      * Public entity retrieved successfully
      */
-    200: {
-        id: string;
-        body?: TiptapSchema;
-        categories?: Array<PublicCategory>;
-        externalUrl?: string;
-        heroImage?: PublicImage;
-        images?: Array<PublicImage>;
-        name: string;
-        permalink: {
-            path: string;
-            site: {
-                domain: string;
-            };
-        };
-        publishedAt: number;
-        slug: string;
-        status: 'published';
+    200: BasePublicEntity & {
+        graph?: ExpandGraphMap;
     };
 };
 
@@ -1305,6 +1413,10 @@ export type GetPublicArticleByIdData = {
          * Graph traversal depth (default: 1, max: 3)
          */
         depth?: number;
+        /**
+         * Repeatable expand paths (Stripe-style), e.g. expand[]=videos&expand[]=videos.channel
+         */
+        expand?: Array<string>;
     };
     url: '/public/sites/{siteId}/articles/{id}';
 };
@@ -1343,6 +1455,10 @@ export type GetPublicArticleBySlugData = {
          * Graph traversal depth (default: 1, max: 3)
          */
         depth?: number;
+        /**
+         * Repeatable expand paths (Stripe-style), e.g. expand[]=videos&expand[]=videos.channel
+         */
+        expand?: Array<string>;
     };
     url: '/public/sites/{siteId}/articles/slug/{slug}';
 };
@@ -1388,6 +1504,10 @@ export type ResolvePublicPermalinkData = {
          * Graph traversal depth (default: 1, max: 3)
          */
         depth?: number;
+        /**
+         * Repeatable expand paths (Stripe-style), e.g. expand[]=videos&expand[]=videos.channel
+         */
+        expand?: Array<string>;
     };
     url: '/public/sites/{siteId}/permalinks/path';
 };
@@ -1433,6 +1553,10 @@ export type PreviewResourceData = {
          * Graph traversal depth (default: 1, max: 3)
          */
         depth?: number;
+        /**
+         * Repeatable expand paths (Stripe-style), e.g. expand[]=videos&expand[]=videos.channel
+         */
+        expand?: Array<string>;
     };
     url: '/public/sites/{siteId}/preview/{token}';
 };

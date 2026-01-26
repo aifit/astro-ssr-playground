@@ -1,7 +1,7 @@
 {
   "name": "astro-ssr-playground",
   "type": "module",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
