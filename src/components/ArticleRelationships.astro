@@ -34,14 +34,14 @@ const sections = [
   sections.map(
     (section) =>
       section.projects.length > 0 && (
-        <div class="border border-gray-300 my-5 bg-gray-100 rounded">
+        <div class="border border-gray-300 mt-8 bg-gray-100 rounded overflow-hidden">
           <p class="text-sm uppercase text-gray-700 m-0 border-b border-gray-300 p-4 leading-none">
             {section.title}
           </p>
-          <div class="p-4 bg-gray-50 space-y-4">
+          <div class="p-4 bg-gray-50">
             {section.projects.map((project) => (
-              <div>
-                <h2 class="text-xl font-medium m-0 mb-2">
+              <div class="mb-6 last:mb-0">
+                <h2 class="text-xl font-medium m-0">
                   <a
                     href={getProjectUrl(project.slug)}
                     class="text-blue-600 hover:underline"
@@ -51,13 +51,13 @@ const sections = [
                 </h2>
 
                 {project.attributes?.category && (
-                  <p class="text-base text-gray-500 mb-2">
+                  <p class="text-gray-600 font-medium text-sm mb-2">
                     {project.attributes.category}
                   </p>
                 )}
 
                 {project.attributes?.description && (
-                  <p class="text-gray-600 mb-2">
+                  <p class="text-gray-500 text-base">
                     {project.attributes.description}
                   </p>
                 )}
