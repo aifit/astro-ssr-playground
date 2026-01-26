@@ -23,12 +23,6 @@ if (!project) {
   return Astro.redirect("/404");
 }
 
-// Fetch all articles without limit since:
-// 1. The API doesn't support filtering by entity/project
-// 2. Total article count is small (< 10)
-const articleResponse = await minima.getPublicArticles();
-const allArticles = articleResponse.data?.data || [];
-
 const title = await buildTitle(project.name);
 const description = (project as any).attributes?.description || "";
 ---
@@ -141,8 +135,6 @@ const description = (project as any).attributes?.description || "";
           )
         }
       </div>
-
-      <ProjectRelationships projectId={project.id} articles={allArticles} />
     </main>
   </article>
 </BaseLayout>
