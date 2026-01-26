@@ -6,11 +6,17 @@ import { buildTitle } from "../../config/site";
 import HeroImage from "../../components/HeroImage.astro";
 import ProjectRelationships from "../../components/ProjectRelationships.astro";
 import { getProjectUrl } from "../../lib/url";
+import type { RelationshipType } from "../../lib/constants";
+
+// Article with relationship metadata from API
+type ArticleWithRelationship = PublicArticle & {
+  relationship?: RelationshipType;
+};
 
 // Type for project with relationships
 type ProjectWithRelationships = GraphEntity & {
   graph?: GraphEntity[];
-  articles?: Array<PublicArticle & { relationship?: string }>;
+  articles?: ArticleWithRelationship[];
 };
 
 const { slug } = Astro.params;

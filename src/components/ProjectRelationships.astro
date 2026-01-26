@@ -2,9 +2,10 @@
 import type { PublicArticle } from "../sdk/types.gen";
 import { formatDate } from "../lib/date";
 import { getArticleUrl } from "../lib/url";
+import type { RelationshipType } from "../lib/constants";
 
 // Related article with relationship type from API
-type RelatedArticle = PublicArticle & { relationship?: string };
+type RelatedArticle = PublicArticle & { relationship?: RelationshipType };
 
 type Props = {
   articles: RelatedArticle[];
