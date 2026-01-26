@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ConfirmPublicSubscriberData, ConfirmPublicSubscriberErrors, ConfirmPublicSubscriberResponses, CreatePublicSubscriberData, CreatePublicSubscriberErrors, CreatePublicSubscriberResponses, GetPermalinkByPathData, GetPermalinkByPathErrors, GetPermalinkByPathResponses, GetPublicArticleByIdData, GetPublicArticleByIdErrors, GetPublicArticleByIdResponses, GetPublicArticleBySlugData, GetPublicArticleBySlugErrors, GetPublicArticleBySlugResponses, GetPublicArticlesData, GetPublicArticlesResponses, GetPublicCategoriesData, GetPublicCategoriesResponses, GetPublicEntitiesData, GetPublicEntitiesResponses, GetPublicEntityByIdData, GetPublicEntityByIdErrors, GetPublicEntityByIdResponses, GetPublicEntityBySlugData, GetPublicEntityBySlugErrors, GetPublicEntityBySlugResponses, GetPublicPageByIdData, GetPublicPageByIdErrors, GetPublicPageByIdResponses, GetPublicPageBySlugData, GetPublicPageBySlugErrors, GetPublicPageBySlugResponses, GetPublicSiteData, GetPublicSiteErrors, GetPublicSiteResponses, GetSubscriberListsData, GetSubscriberListsErrors, GetSubscriberListsResponses, PreviewResourceData, PreviewResourceErrors, PreviewResourceResponses, ResolvePublicPermalinkData, ResolvePublicPermalinkErrors, ResolvePublicPermalinkResponses, UnsubscribeFromSpecificListsData, UnsubscribeFromSpecificListsErrors, UnsubscribeFromSpecificListsResponses } from './types.gen';
+import type { ConfirmPublicSubscriberData, ConfirmPublicSubscriberErrors, ConfirmPublicSubscriberResponses, CreatePublicSubscriberData, CreatePublicSubscriberErrors, CreatePublicSubscriberResponses, GetPermalinkByPathData, GetPermalinkByPathErrors, GetPermalinkByPathResponses, GetPublicArticleByIdData, GetPublicArticleByIdErrors, GetPublicArticleByIdResponses, GetPublicArticleBySlugData, GetPublicArticleBySlugErrors, GetPublicArticleBySlugResponses, GetPublicArticlesData, GetPublicArticlesResponses, GetPublicCategoriesData, GetPublicCategoriesResponses, GetPublicCategoryByIdData, GetPublicCategoryByIdErrors, GetPublicCategoryByIdResponses, GetPublicCategoryBySlugData, GetPublicCategoryBySlugErrors, GetPublicCategoryBySlugResponses, GetPublicEntitiesData, GetPublicEntitiesResponses, GetPublicEntityByIdData, GetPublicEntityByIdErrors, GetPublicEntityByIdResponses, GetPublicEntityBySlugData, GetPublicEntityBySlugErrors, GetPublicEntityBySlugResponses, GetPublicPageByIdData, GetPublicPageByIdErrors, GetPublicPageByIdResponses, GetPublicPageBySlugData, GetPublicPageBySlugErrors, GetPublicPageBySlugResponses, GetPublicSiteData, GetPublicSiteErrors, GetPublicSiteResponses, GetSubscriberListsData, GetSubscriberListsErrors, GetSubscriberListsResponses, PreviewResourceData, PreviewResourceErrors, PreviewResourceResponses, ResolvePublicPermalinkData, ResolvePublicPermalinkErrors, ResolvePublicPermalinkResponses, UnsubscribeFromSpecificListsData, UnsubscribeFromSpecificListsErrors, UnsubscribeFromSpecificListsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -119,6 +119,28 @@ export const getPublicCategories = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * Get Category by ID
+ *
+ * Get a public category by its ID.
+ */
+export const getPublicCategoryById = <ThrowOnError extends boolean = false>(options: Options<GetPublicCategoryByIdData, ThrowOnError>) => (options.client ?? client).get<GetPublicCategoryByIdResponses, GetPublicCategoryByIdErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/sites/{siteId}/categories/{id}',
+    ...options
+});
+
+/**
+ * Get Category by Slug
+ *
+ * Get a public category by its slug.
+ */
+export const getPublicCategoryBySlug = <ThrowOnError extends boolean = false>(options: Options<GetPublicCategoryBySlugData, ThrowOnError>) => (options.client ?? client).get<GetPublicCategoryBySlugResponses, GetPublicCategoryBySlugErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/sites/{siteId}/categories/slug/{slug}',
+    ...options
+});
+
+/**
  * Get Page by ID
  *
  * Get a public page by its ID.
@@ -154,7 +176,7 @@ export const getPermalinkByPath = <ThrowOnError extends boolean = false>(options
 /**
  * Get Entity by ID
  *
- * Get a public entity by its ID.
+ * Get a public entity by its ID. Supports Stripe-style expand[] for relationship expansion.
  */
 export const getPublicEntityById = <ThrowOnError extends boolean = false>(options: Options<GetPublicEntityByIdData, ThrowOnError>) => (options.client ?? client).get<GetPublicEntityByIdResponses, GetPublicEntityByIdErrors, ThrowOnError>({
     security: [{ name: 'x-api-key', type: 'apiKey' }],
@@ -165,7 +187,7 @@ export const getPublicEntityById = <ThrowOnError extends boolean = false>(option
 /**
  * Get Entity by Slug
  *
- * Get a public entity by its slug.
+ * Get a public entity by its slug. Supports Stripe-style expand[] for relationship expansion.
  */
 export const getPublicEntityBySlug = <ThrowOnError extends boolean = false>(options: Options<GetPublicEntityBySlugData, ThrowOnError>) => (options.client ?? client).get<GetPublicEntityBySlugResponses, GetPublicEntityBySlugErrors, ThrowOnError>({
     security: [{ name: 'x-api-key', type: 'apiKey' }],
@@ -198,7 +220,7 @@ export const getPublicArticleBySlug = <ThrowOnError extends boolean = false>(opt
 /**
  * Resolve Permalink
  *
- * Resolve a permalink path to its resource (article, page, entity, category, or collection) for a specific site.
+ * Resolve a permalink path to its resource (article, page, entity, category, collection, or entity type) for a specific site.
  */
 export const resolvePublicPermalink = <ThrowOnError extends boolean = false>(options: Options<ResolvePublicPermalinkData, ThrowOnError>) => (options.client ?? client).get<ResolvePublicPermalinkResponses, ResolvePublicPermalinkErrors, ThrowOnError>({
     security: [{ name: 'x-api-key', type: 'apiKey' }],
