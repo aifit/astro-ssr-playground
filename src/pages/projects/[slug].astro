@@ -1,11 +1,17 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { minima } from "../../lib/minima";
-import type { GraphEntity } from "../../sdk/types.gen";
+import type { GraphEntity, PublicArticle } from "../../sdk/types.gen";
 import { buildTitle } from "../../config/site";
 import HeroImage from "../../components/HeroImage.astro";
 import ProjectRelationships from "../../components/ProjectRelationships.astro";
 import { getProjectUrl } from "../../lib/url";
+
+// Type for project with relationships
+type ProjectWithRelationships = GraphEntity & {
+  graph?: GraphEntity[];
+  articles?: Array<PublicArticle & { relationship?: string }>;
+};
 
 const { slug } = Astro.params;
 
@@ -14,10 +20,8 @@ const response = await minima.getPublicEntityBySlug(slug!, {
   depth: 1,
 });
 
-// Cast to GraphEntity: GetPublicEntityBySlugResponses missing attributes & graph types
-const project = response.data as GraphEntity & {
-  graph?: GraphEntity[];
-};
+// Cast to ProjectWithRelationships: GetPublicEntityBySlugResponses missing attributes & graph types
+const project = response.data as ProjectWithRelationships;
 
 if (!project) {
   return Astro.redirect("/404");
@@ -25,7 +29,7 @@ if (!project) {
 
 
 const title = await buildTitle(project.name);
-const description = (project as any).attributes?.description || "";
+const description = (project.attributes?.description as string) || "";
 ---
 
 <BaseLayout title={title} description={description}>
@@ -137,8 +141,8 @@ const description = (project as any).attributes?.description || "";
         }
       </div>
       {
-        (project as any).articles && (
-          <ProjectRelationships articles={(project as any).articles} />
+        project.articles && (
+          <ProjectRelationships articles={project.articles} />
         )
       }
     </main>
