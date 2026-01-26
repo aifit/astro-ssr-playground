@@ -12,106 +12,59 @@ const { relationships } = Astro.props;
 const reviewedProjects = (relationships?.itemReviewed as unknown as GraphEntity[]) || [];
 const aboutProjects = (relationships?.about as unknown as GraphEntity[]) || [];
 const mentionedProjects = (relationships?.mentions as unknown as GraphEntity[]) || [];
+
+// Configuration for each section
+const sections = [
+  {
+    projects: reviewedProjects,
+    title: "Reviewed Project",
+  },
+  {
+    projects: aboutProjects,
+    title: "Project Discussed",
+  },
+  {
+    projects: mentionedProjects,
+    title: "Project Mentioned",
+  },
+];
 ---
 
 {
-  reviewedProjects.length > 0 && (
-    <div class="border border-gray-300 my-5 bg-gray-100 rounded">
-      <p class="text-sm uppercase text-gray-700 m-0 border-b border-gray-300 p-4 leading-none">
-        Reviewed Project
-      </p>
-      <div class="p-4 bg-gray-50 space-y-4">
-        {reviewedProjects.map((project) => (
-          <div>
-            <h2 class="text-xl font-medium m-0 mb-2">
-              <a
-                href={getProjectUrl(project.slug)}
-                class="text-blue-600 hover:underline"
-              >
-                {project.name}
-              </a>
-            </h2>
+  sections.map(
+    (section) =>
+      section.projects.length > 0 && (
+        <div class="border border-gray-300 my-5 bg-gray-100 rounded">
+          <p class="text-sm uppercase text-gray-700 m-0 border-b border-gray-300 p-4 leading-none">
+            {section.title}
+          </p>
+          <div class="p-4 bg-gray-50 space-y-4">
+            {section.projects.map((project) => (
+              <div>
+                <h2 class="text-xl font-medium m-0 mb-2">
+                  <a
+                    href={getProjectUrl(project.slug)}
+                    class="text-blue-600 hover:underline"
+                  >
+                    {project.name}
+                  </a>
+                </h2>
 
-            {project.attributes?.category && (
-              <p class="text-base text-gray-500 mb-2">
-                {project.attributes.category}
-              </p>
-            )}
+                {project.attributes?.category && (
+                  <p class="text-base text-gray-500 mb-2">
+                    {project.attributes.category}
+                  </p>
+                )}
 
-            {project.attributes?.description && (
-              <p class="text-gray-600 mb-2">{project.attributes.description}</p>
-            )}
+                {project.attributes?.description && (
+                  <p class="text-gray-600 mb-2">
+                    {project.attributes.description}
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-{
-  aboutProjects.length > 0 && (
-    <div class="border border-gray-300 my-5 bg-gray-100 rounded">
-      <p class="text-sm uppercase text-gray-700 m-0 border-b border-gray-300 p-4 leading-none">
-        Project Discussed
-      </p>
-      <div class="p-4 bg-gray-50 space-y-4">
-        {aboutProjects.map((project) => (
-          <div>
-            <h2 class="text-xl font-medium m-0 mb-2">
-              <a
-                href={getProjectUrl(project.slug)}
-                class="text-blue-600 hover:underline"
-              >
-                {project.name}
-              </a>
-            </h2>
-
-            {project.attributes?.category && (
-              <p class="text-base text-gray-500 mb-2">
-                {project.attributes.category}
-              </p>
-            )}
-
-            {project.attributes?.description && (
-              <p class="text-gray-600 mb-2">{project.attributes.description}</p>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-{
-  mentionedProjects.length > 0 && (
-    <div class="border border-gray-300 my-5 bg-gray-100 rounded">
-      <p class="text-sm uppercase text-gray-700 m-0 border-b border-gray-300 p-4 leading-none">
-        Project Mentioned
-      </p>
-      <div class="p-4 bg-gray-50 space-y-4">
-        {mentionedProjects.map((project) => (
-          <div>
-            <h2 class="text-xl font-medium m-0 mb-2">
-              <a
-                href={getProjectUrl(project.slug)}
-                class="text-blue-600 hover:underline"
-              >
-                {project.name}
-              </a>
-            </h2>
-
-            {project.attributes?.category && (
-              <p class="text-base text-gray-500 mb-2">
-                {project.attributes.category}
-              </p>
-            )}
-
-            {project.attributes?.description && (
-              <p class="text-gray-600 mb-2">{project.attributes.description}</p>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
+        </div>
+      ),
   )
 }
