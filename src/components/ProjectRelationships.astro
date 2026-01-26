@@ -54,7 +54,7 @@ const sections = [
   sections.map(
     (section) =>
       section.articles.length > 0 && (
-        <div class="border border-gray-300 mt-2 bg-gray-100 rounded">
+        <div class="border border-gray-300 mt-2 bg-gray-100 rounded overflow-hidden">
           <p class="text-sm uppercase text-gray-700 m-0 border-b border-gray-300 p-4 leading-none">{section.title}</p>
           <div class="p-4 bg-gray-50">
             {section.articles.map((article) => (
