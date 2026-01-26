@@ -3,8 +3,7 @@ import type { PublicArticle } from "../sdk/types.gen";
 import { formatDate } from "../lib/date";
 import { getArticleUrl } from "../lib/url";
 
-// Definisikan tipe untuk artikel yang datang dari relationship entity
-// Biasanya ada tambahan field 'relationship' untuk membedakan jenis hubungannya
+// Related article with relationship type from API
 type RelatedArticle = PublicArticle & { relationship?: string };
 
 type Props = {
@@ -13,7 +12,7 @@ type Props = {
 
 const { articles = [] } = Astro.props;
 
-// Kelompokkan artikel berdasarkan jenis hubungannya
+// Filter articles by type
 const reviews = articles.filter(a => a.relationship === 'itemReviewed');
 const aboutArticles = articles.filter(a => a.relationship === 'about');
 const mentions = articles.filter(a => a.relationship === 'mention');
