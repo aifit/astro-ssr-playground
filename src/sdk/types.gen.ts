@@ -1072,6 +1072,10 @@ export type GetPublicArticlesData = {
          */
         author?: string;
         /**
+         * Filter by whether article has a hero image
+         */
+        hasHeroImage?: 'true' | 'false';
+        /**
          * Expand paths for embedded entities
          */
         expand?: string | Array<string>;
