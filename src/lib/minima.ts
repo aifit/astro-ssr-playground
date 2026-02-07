@@ -27,19 +27,17 @@ export const minima = {
     sdk.getPublicArticles({
       path: { siteId },
       query: {
-        limit: options?.limit || 10,
-        offset: options?.offset || 0,
-        orderBy: options?.orderBy || "publishedAt",
-        order: options?.order || "desc",
-        ...(options?.category && { category: options.category }),
-        ...(options?.tag && { tag: options.tag }),
-        ...(options?.type && { type: options.type }),
+        limit: 10,
+        offset: 0,
+        orderBy: "publishedAt",
+        order: "desc",
+        ...options,
       },
     }),
 
   getPublicArticleBySlug: (
     slug: string,
-    options?: Omit<GetPublicArticleBySlugData["query"], "slug">
+    options?: Omit<GetPublicArticleBySlugData["query"], "slug">,
   ) =>
     sdk.getPublicArticleBySlug({
       path: { siteId, slug },
@@ -50,21 +48,15 @@ export const minima = {
     sdk.getPublicEntities({
       path: { siteId },
       query: {
-        limit: options?.limit || 10,
-        offset: options?.offset || 0,
-        ...(options?.query && { query: options.query }),
-        ...(options?.category && { category: options.category }),
-        ...(options?.slug && { slug: options.slug }),
-        ...(options?.orderBy && { orderBy: options.orderBy }),
-        ...(options?.order && { order: options.order }),
-        ...(options?.type && { type: options.type }),
-        ...(options?.hasPermalink && { hasPermalink: options.hasPermalink }),
+        limit: 10,
+        offset: 0,
+        ...options,
       },
     }),
 
   getPublicEntityBySlug: (
     slug: string,
-    options?: Omit<GetPublicEntityBySlugData["query"], "slug">
+    options?: Omit<GetPublicEntityBySlugData["query"], "slug">,
   ) =>
     sdk.getPublicEntityBySlug({
       path: { siteId, slug },
@@ -75,14 +67,15 @@ export const minima = {
     sdk.getPublicCategories({
       path: { siteId },
       query: {
-        limit: options?.limit || 10,
-        offset: options?.offset || 0,
+        limit: 10,
+        offset: 0,
+        ...options,
       },
     }),
 
   resolvePublicPermalink: (
     path: string,
-    options?: Omit<ResolvePublicPermalinkData["query"], "path">
+    options?: Omit<ResolvePublicPermalinkData["query"], "path">,
   ) =>
     sdk.resolvePublicPermalink({
       path: { siteId },
